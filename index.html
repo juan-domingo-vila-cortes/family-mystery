@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El veredicto final · Family Mystery</title>
+<link rel="icon" href="assets/imagotipo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="light">
+<div class="drip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<main>
+  <section class="screen active" id="s-welcome" data-theme="light" aria-labelledby="h-welcome">
+    <img class="hat" src="assets/3.svg" alt="" aria-hidden="true">
+    <img class="logo" src="assets/logotipo.svg" alt="Family Mystery">
+    <h1 id="h-welcome" tabindex="-1">El veredicto final</h1>
+    <p class="lead">Reunieron pistas, interrogaron a la familia y cruzaron coartadas. Ahora cada equipo presenta su conclusión sobre quién cometió el homicidio.</p>
+    <p class="story">Alguien en esta historia ha fingido hasta ahora. Es hora de quitarle la máscara.</p>
+    <button class="btn" id="go">Presentar veredicto</button>
+    <p class="fine">Cada equipo dispone de solo dos acusaciones.</p>
+  </section>
+
+  <section class="screen" id="s-team" data-theme="light" aria-labelledby="h-team">
+    <h2 id="h-team" tabindex="-1">¿Qué equipo presenta el veredicto?</h2>
+    <div class="teams" role="radiogroup" aria-label="Equipo">
+      <button class="team" data-team="naranja" role="radio" aria-checked="false"><span class="disc"><img src="assets/5.svg" alt=""></span><b>Equipo Naranja</b></button>
+      <button class="team" data-team="azul" role="radio" aria-checked="false"><span class="disc"><img src="assets/4.svg" alt=""></span><b>Equipo Azul</b></button>
+    </div>
+    <form id="login" class="stack" hidden autocomplete="off">
+      <label for="pass">Contraseña privada del equipo</label>
+      <input id="pass" type="password" required autocomplete="off">
+      <p class="err" id="loginErr" role="alert"></p>
+      <button class="btn" id="loginBtn">Ingresar</button>
+    </form>
+  </section>
+
+  <section class="screen" id="s-accuse" data-theme="dark" aria-labelledby="h-accuse">
+    <p class="badge" id="teamBadge"></p>
+    <h2 id="h-accuse" tabindex="-1">La investigación ha llegado a su fin</h2>
+    <p class="lead">Identifiquen al responsable definitivo del homicidio. Introduzcan el código de cuatro dígitos de su sospechoso.</p>
+    <div class="pips" id="pips" role="img"></div>
+    <form id="accuse" class="stack" autocomplete="off">
+      <label for="code" class="sr">Código del sospechoso</label>
+      <input id="code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="0000" required aria-describedby="codeErr">
+      <p class="err" id="codeErr" role="alert"></p>
+      <button class="btn" id="accuseBtn">Verificar identidad</button>
+    </form>
+  </section>
+
+  <section class="screen" id="s-lose" data-theme="dark" aria-labelledby="h-lose">
+    <img class="art" src="assets/6.svg" alt="" aria-hidden="true">
+    <h2 id="h-lose" tabindex="-1">Su acusación es incorrecta</h2>
+    <p class="lead">La investigación todavía no ha terminado.</p>
+    <p class="lead" id="loseHint" hidden></p>
+    <p class="big" id="loseLeft"></p>
+    <button class="btn" id="again">Volver a la declaración</button>
+  </section>
+
+  <section class="screen" id="s-closed" data-theme="dark" aria-labelledby="h-closed">
+    <img class="art" src="assets/6.svg" alt="" aria-hidden="true">
+    <h2 id="h-closed" tabindex="-1"></h2>
+    <p class="lead" id="closedMsg"></p>
+  </section>
+
+  <section class="screen" id="s-win" data-theme="team" aria-labelledby="h-win">
+    <canvas id="confetti" aria-hidden="true"></canvas>
+    <div class="avatar big" id="winAvatar"></div>
+    <h2 id="h-win" tabindex="-1">¡Caso resuelto!</h2>
+    <p class="lead">Han descubierto al verdadero culpable</p>
+    <p class="big" id="winName"></p>
+    <p class="lead" id="winAcc" hidden></p>
+    <p class="lead" id="winTeam"></p>
+  </section>
+</main>
+
+<dialog id="confirm" aria-labelledby="cTitle">
+  <div class="avatar" id="cAvatar"></div>
+  <p class="cname" id="cName"></p><p class="ccode" id="cCode"></p>
+  <h2 id="cTitle">¿Están seguros de su acusación?</h2>
+  <p id="cAsk"></p>
+  <p class="warn">Una vez confirmada, no podrán modificarla ni recuperar este intento.</p>
+  <p class="err" id="cErr" role="alert"></p>
+  <div class="row">
+    <button class="btn" id="yes">Sí, confirmar acusación</button>
+    <button class="btn ghost" id="no">No, volver a revisar</button>
+  </div>
+</dialog>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

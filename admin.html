@@ -1,0 +1,41 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Admin · Family Mystery</title>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;padding:1.5rem;font:600 1rem/1.5 Nunito,system-ui,sans-serif;background:#0F1C1D;color:#FDF8ED}
+h1,h2{font:400 2rem Chewy,sans-serif;margin:.2em 0}h2{font-size:1.5rem;color:#F1552B}
+.card{background:#FDF8ED;color:#0F1C1D;border-radius:1.4rem;padding:1.1rem 1.3rem;margin:1rem 0;max-width:60rem;overflow-x:auto}
+input,select,button{font:inherit;padding:.5rem .8rem;border-radius:.8rem;border:2px solid #0F1C1D;margin:.2rem}
+button{background:#F1552B;color:#0F1C1D;font-weight:800;cursor:pointer}
+table{border-collapse:collapse;width:100%}td,th{padding:.4rem .6rem;border-bottom:1px solid #0F1C1D33;text-align:left}
+.ok{color:#177a3b}.bad{color:#c0301a}[hidden]{display:none}
+</style></head><body>
+<h1>Panel del organizador</h1>
+<form id="lf" class="card"><b>Iniciar sesión</b><br><input id="em" type="email" placeholder="correo" required autocomplete="username"><input id="pw" type="password" placeholder="contraseña" required autocomplete="current-password"><button>Entrar</button> <span id="le" class="bad"></span></form>
+<div id="dash" hidden>
+  <div class="card"><h2>Estado de la partida</h2><p id="state"></p><p id="culprit"></p><p id="winners"></p>
+  <table><thead><tr><th>Equipo<th>Usados<th>Restantes<th>Estado<th>Resultado</thead><tbody id="tt"></tbody></table></div>
+  <div class="card"><h2>Declaraciones</h2><table><thead><tr><th>Fecha<th>Equipo<th>Intento<th>Código<th>Personaje<th>Resultado</thead><tbody id="dt"></tbody></table></div>
+  <div class="card"><h2>Configuración</h2>
+    <form id="cf"><select id="ct"><option value="naranja">Naranja</option><option value="azul">Azul</option></select> Culpable: <input id="cc" pattern="[0-9]{4}" maxlength="4" size="6" required> Cómplice: <input id="ca" pattern="[0-9]{4}" maxlength="4" size="6"><button>Guardar</button></form>
+    <form id="pf"><select id="pt"><option value="naranja">Naranja</option><option value="azul">Azul</option></select><input id="np" type="password" minlength="6" placeholder="nueva contraseña" required autocomplete="new-password"><button>Cambiar contraseña</button></form>
+    <p id="msg"></p><small>Personajes, códigos y fotos: Supabase › Table Editor › characters.</small></div>
+</div>
+<script src="config.js"></script>
+<script>
+const {SUPABASE_URL:U,SUPABASE_ANON_KEY:K}=window.FM_CONFIG,$=s=>document.querySelector(s);let tok=null,timer;
+const H=()=>({apikey:K,Authorization:'Bearer '+(tok||K),'Content-Type':'application/json'});
+const rpc=async(f,a={})=>{const r=await fetch(`${U}/rest/v1/rpc/${f}`,{method:'POST',headers:H(),body:JSON.stringify(a)});if(!r.ok)throw new Error((await r.json()).message||r.status);return r.status===204?null:r.json()};
+const td=(t,c)=>Object.assign(document.createElement('td'),{textContent:t,className:c||''});
+async function load(){const d=await rpc('fm_admin_dashboard');
+ $('#state').textContent='Estado: '+d.state;$('#culprit').textContent='Culpables: '+(d.culprit||'sin definir');$('#winners').textContent='Ganador: '+(d.winners.join(', ')||'—');
+ $('#tt').replaceChildren(...d.teams.map(t=>{const r=document.createElement('tr');r.append(td(t.name),td(t.used),td(t.left),td(t.status),td(t.result||'—'));return r}));
+ $('#dt').replaceChildren(...d.declarations.map(x=>{const r=document.createElement('tr');r.append(td(new Date(x.at).toLocaleString()),td(x.team),td(x.attempt),td(x.code),td(x.name||'—'),td(x.correct?'Correcta':'Incorrecta',x.correct?'ok':'bad'));return r}))}
+$('#lf').onsubmit=async e=>{e.preventDefault();$('#le').textContent='';
+ const r=await fetch(`${U}/auth/v1/token?grant_type=password`,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({email:$('#em').value,password:$('#pw').value})});
+ const j=await r.json();if(!r.ok){$('#le').textContent='Credenciales inválidas';return}
+ tok=j.access_token;try{await load()}catch{$('#le').textContent='Este usuario no es administrador';tok=null;return}
+ $('#lf').hidden=true;$('#dash').hidden=false;timer=setInterval(()=>load().catch(()=>{}),10000)};
+$('#cf').onsubmit=async e=>{e.preventDefault();try{await rpc('fm_admin_set_culprit',{p_team:$('#ct').value,p_code:$('#cc').value,p_accomplice:$('#ca').value});$('#msg').textContent='Culpable y cómplice actualizados.';load()}catch(x){$('#msg').textContent=x.message}};
+$('#pf').onsubmit=async e=>{e.preventDefault();try{await rpc('fm_admin_set_password',{p_team:$('#pt').value,p_new:$('#np').value});$('#np').value='';$('#msg').textContent='Contraseña actualizada.'}catch(x){$('#msg').textContent=x.message}};
+</script></body></html>
